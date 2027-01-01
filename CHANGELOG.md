@@ -17,6 +17,8 @@ first; entries reconstructed after the fact may group closely related PRs. Earli
   ([#246](https://github.com/BittnerPierre/agentic-research/pull/246), fixes #245)
 
 ### Added
+- Local benchmark configurations for Mistral 5 Flash, Mistral 5 Nano and Qwen 4 35B, with reasoning
+  effort set per agent role. ([#268](https://github.com/BittnerPierre/agentic-research/pull/268), closes #267)
 - Three post-review exceptions for the 13 October campaign (gpt-5.6-sol capex-2 and capex-5,
   Mistral Large 4 capex-5) recorded in `evaluations/adjustments.yaml`: grader false positives on a
   mixed guidance heading, a spelled-out ratio label, the French revenue label and exact derived
