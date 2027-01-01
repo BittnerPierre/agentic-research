@@ -1,0 +1,73 @@
+# Campagne Mistral 5 Nano (NemoChonk 95B), un seul Spark.
+# temperature 1.0 / top_p 1.0 : recette vLLM (min_p 0.005 conseillé, non exposé).
+# Moteurs OpenAI-compatibles (ni vLLM ni llama.cpp), clé lue dans ENGINE_API_KEY (.env).
+# Raisonnement par rôle : high pour structurer, low pour exécuter
+# (l'API Mistral n'accepte que low, high et max). max_tokens borne
+# les générations qui ne s'arrêtent pas.
+config_name: mistral5-nano-decomposed
+vector_store:
+  name: agentic-research-dgx
+  description: Vector store for Mistral 5 Nano campaign
+  expires_after_days: 30
+vector_search:
+  provider: chroma
+  index_name: agentic-research-dgx
+  chunk_size: 800
+  chunk_overlap: 120
+  chroma_host: localhost
+  chroma_port: 8000
+  chroma_ssl: false
+  chroma_embedding_provider: openai
+  chroma_embedding_api_base: http://gx10-e2ee:8003/v1
+  chroma_embedding_model: Qwen3-Embedding-4B-Q8_0.gguf
+  chroma_embedding_api_key_env: ENGINE_API_KEY
+  top_k: 12
+  score_threshold: null
+data:
+  knowledge_db_path: data/knowledge_db.json
+  local_storage_dir: data/
+debug:
+  enabled: false
+  output_dir: debug_output
+  save_reports: true
+  show_content_preview: true
+logging:
+  level: INFO
+  format: '%(asctime)s - %(name)s - %(levelname)s - %(message)s'
+mcp:
+  server_host: localhost
+  server_port: 8001
+  client_timeout_seconds: 60.0
+  http_timeout_seconds: 5.0
+models:
+  # Exécution : raisonnement low.
+  search_model: &execution
+    name: openai/NemoChonk-Nano
+    base_url: http://gx10-e2ee:8888/v1
+    api_key_env: ENGINE_API_KEY
+    reasoning_effort: low
+    temperature: 1.0
+    top_p: 1.0
+    max_tokens: 16384
+  writer_model: *execution
+  chapter_writer_model: *execution
+  # Structuration (plans, outline, orchestration) : raisonnement high.
+  planning_model: &structure
+    name: openai/NemoChonk-Nano
+    base_url: http://gx10-e2ee:8888/v1
+    api_key_env: ENGINE_API_KEY
+    reasoning_effort: high
+    temperature: 1.0
+    top_p: 1.0
+    max_tokens: 16384
+  outline_model: *structure
+  knowledge_preparation_model: *structure
+  research_model: *structure
+manager:
+  default_manager: deep_manager
+agents:
+  max_search_plan: 5-7
+  output_dir: output/
+  writer_output_format: markdown
+  writer_strategy: decomposed
+  chapter_max_revisions: 1
